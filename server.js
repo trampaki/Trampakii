@@ -64,7 +64,15 @@ function pixPayload({ pixKey, pixName, pixCity, amount, txid }) {
 
 const DB_PATH = process.env.DB_PATH
   ? path.resolve(process.env.DB_PATH)
-  : path.join(__dirname, 'data', 'db.json');
+  : process.env.DATA_DIR
+    ? path.join(path.resolve(process.env.DATA_DIR), 'db.json')
+    : path.join(__dirname, 'data', 'db.json');
+
+try {
+  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+} catch {
+  // Se a pasta ainda nao puder ser criada, save() tenta de novo ao gravar.
+}
 
 const DEFAULT_DB = {
   settings: {
